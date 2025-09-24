@@ -104,22 +104,24 @@ try:
             data.append([file_name, version])
 
     # ---------- Filter files that contain keywords AND valid extensions ----------
-    pattern_keywords = re.compile(r"(Driver|Intel|Wi-Fi|audio|graphics|bluetooth)", re.IGNORECASE)
-    pattern_extension = re.compile(r"\.(exe|zip|cab)$", re.IGNORECASE)
+     # Whole-word patterns
+    intel_re = re.compile(r"\bIntel\b", re.IGNORECASE)
+    others_re = re.compile(r"\b(Driver|Wi-Fi|audio|graphics|bluetooth)\b", re.IGNORECASE)
 
-    filtered_data = [
-        [fname, ver]
-        for fname, ver in data
-        if pattern_keywords.search(fname) and pattern_extension.search(fname)
-    ]
+    filtered_results = []
+    for fname, ver in data:
+    # Only keep rows that have Intel AND at least one of the other keywords
+        if intel_re.search(fname) and others_re.search(fname):
+            filtered_results.append([fname, ver])
+
 
     # Save CSV
     with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["File Name", "Version"])
-        writer.writerows(filtered_data)
+        writer.writerows(filtered_results)
 
-    print(f"✅ Data saved to {OUTPUT_CSV} ({len(filtered_data)} rows)")
+    print(f"✅ Data saved to {OUTPUT_CSV} ({len(filtered_results)} rows)")
 
 finally:
     driver.quit()
